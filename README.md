@@ -1774,7 +1774,6 @@ For deeper project information, see:
 - [`DESIGN.md`](DESIGN.md) — Architecture and design decisions
 - [`CURRENT_STATUS.md`](CURRENT_STATUS.md) — Current implementation status
 - [`DEMO.md`](DEMO.md) — Demonstration runbook
-- [`INTERVIEW.md`](INTERVIEW.md) — Interview preparation and technical questions
 - [`CORPUS_README.md`](CORPUS_README.md) — Corpus and ingestion documentation
 
 ---
