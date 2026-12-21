@@ -10,3 +10,26 @@ venv/
 
 # Local tooling notes, not part of the deliverable
 skill-observations/
+# Environment files (keep the example)
+.env.*
+!.env.example
+
+# Python caches and coverage
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.pytest_cache/
+
+# Local databases and generated indexes
+*.db
+*.sqlite
+*.sqlite3
+chroma_db/
+faiss_index/
+
+# Editors and operating systems
+.DS_Store
+.idea/
+.vscode/
+*.swp
