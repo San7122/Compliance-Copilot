@@ -1787,3 +1787,11 @@ For deeper project information, see:
 > Verify the answer.  
 > Cite the source.  
 > Refuse when the evidence is insufficient.**
+
+## Contributing, security and licence
+
+Contributions are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md) for local setup and how to run the backend tests (`python -m pytest tests -q` from `backend/`). Continuous integration runs the backend test suite on pushes to `main` and on pull requests.
+
+Please report suspected vulnerabilities privately as described in [SECURITY.md](SECURITY.md), not in a public issue.
+
+This project is licensed under the MIT License — see [LICENSE](LICENSE). The sample documents in `docs_sample_fabricated/` are fictional and provided for local testing; see [CORPUS_README.md](CORPUS_README.md).
