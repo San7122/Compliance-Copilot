@@ -5,7 +5,7 @@ Thanks for your interest in this early-stage open-source project. Bug reports, d
 ## Project layout
 
 - `backend/` — FastAPI service, ingestion, retrieval, answer generation and tests (Python 3.11).
-- `frontend/` — Streamlit user interface.
+- `frontend/` — React + Vite user interface.
 - `eval/` — evaluation questions and scripts.
 - `docs_sample_fabricated/` — fictional sample documents for local testing. Do not add real client, company or personal documents to this repository.
 
@@ -25,7 +25,7 @@ The full stack (PostgreSQL with pgvector, backend and frontend) is described in 
    ```
 
 4. Run the backend from `backend/`: `uvicorn app.main:app --reload --port 8000`
-5. Run the frontend from `frontend/` after installing `frontend/requirements.txt`: `streamlit run app.py`
+5. Run the frontend from `frontend/`: `npm install` then `npm run dev`
 
 See the README for ingestion, database initialisation and configuration details. The sample corpus is fictional; see `CORPUS_README.md`.
 
