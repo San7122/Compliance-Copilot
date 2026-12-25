@@ -16,11 +16,17 @@ from app.ingestion.extractor import extract_document
 
 
 def corpus_dir() -> Path:
-    if Path("/app/docs").exists():
-        return Path("/app/docs")
-    for parent in Path(__file__).resolve().parents:
-        if (parent / "docs").is_dir():
-            return parent / "docs"
+    """Locate the policy corpus: container mount, or docs/ at the repo root.
+
+    Only those two locations are considered, and only when they actually
+    contain PDFs. Walking every parent directory would happily adopt an
+    unrelated docs/ folder elsewhere on the machine and then fail (instead
+    of skipping) on a checkout that simply does not include the corpus.
+    """
+    candidates = [Path("/app/docs"), Path(__file__).resolve().parents[3] / "docs"]
+    for candidate in candidates:
+        if candidate.is_dir() and any(candidate.glob("*.pdf")):
+            return candidate
     pytest.skip("policy corpus not available")
 
 
