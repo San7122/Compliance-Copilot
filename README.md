@@ -10,6 +10,13 @@ The system is designed around an important principle:
 
 > **If the provided evidence does not support an answer, the system should refuse rather than invent one.**
 
+> **Status:** early-stage open-source project, actively maintained by its author.
+> A fresh clone runs against the five fictional sample documents in
+> `docs_sample_fabricated/` (see [Running the Project](#-running-the-project)).
+> Some figures below (26 documents, 983 chunks, the Northwind examples) come from
+> a larger fictional exercise corpus that was used locally during development and
+> is **not included in this repository**; they are labelled as such where they appear.
+
 ---
 
 ## 📌 Table of Contents
@@ -235,7 +242,7 @@ flowchart LR
 
 # 📥 Document Ingestion Pipeline
 
-The project processes a corpus of company-provided PDF documents.
+The project processes a corpus of policy documents (PDF or Markdown).
 
 ```mermaid
 flowchart LR
@@ -281,9 +288,13 @@ The ingestion pipeline extracts and stores:
 
 ---
 
-# 📊 Current Corpus
+# 📊 Development Corpus (not included in this repository)
 
-The current project corpus contains:
+During development the system was exercised against a fictional 26-document
+"Northwind" policy corpus. That corpus is not part of this repository; a fresh
+clone instead ingests the five fictional sample documents in
+`docs_sample_fabricated/`, or your own documents via `DOCS_HOST_DIR`.
+The development corpus contained:
 
 | Metric | Value |
 |---|---:|
@@ -885,18 +896,17 @@ compliance-copilot/
 │   ├── questions.yaml
 │   └── requirements.txt
 │
-├── docs/
-│   └── company-provided PDF corpus
-│
 ├── docs_sample_fabricated/
-│   └── sample documents
+│   └── fictional sample documents (default corpus for a fresh clone)
 │
+├── CONTRIBUTING.md
 ├── CORPUS_README.md
 ├── CURRENT_STATUS.md
 ├── DEMO.md
 ├── DESIGN.md
-├── INTERVIEW.md
+├── LICENSE
 ├── README.md
+├── SECURITY.md
 ├── docker-compose.yml
 ├── .env.example
 └── .gitignore
@@ -944,9 +954,12 @@ compliance-copilot/
 
 # 📚 Corpus
 
-The project uses a controlled corpus of company-provided policy documents.
+The repository ships five fictional sample policy documents in
+`docs_sample_fabricated/`; they are the default corpus for a fresh clone and
+are safe to experiment with. Point `DOCS_HOST_DIR` at your own folder of
+`.pdf`/`.md` documents to run against a real corpus.
 
-The current corpus contains:
+Development and evaluation used a larger fictional corpus (not included here):
 
 ```text
 26 PDFs
@@ -964,7 +977,7 @@ NFS-GUID-*
 NFS-REG-*
 ```
 
-The PDF corpus itself is intentionally excluded from Git because it is external/company-provided data.
+That PDF corpus is not included in this repository.
 
 ---
 
@@ -984,19 +997,24 @@ Evaluation questions cover areas such as:
 - Citation correctness
 
 Evaluation should be treated as a separate correctness layer from unit testing.
+Note that `eval/questions.yaml` targets the Northwind development corpus, so it
+will not pass against the five sample documents; write questions for whichever
+corpus you ingest.
 
 ---
 
 # ✅ Verified Results
 
-The backend test suite has reached:
+The backend test suite on a fresh clone (verified December 2026):
 
 ```text
-205 passed
+216 passed
+19 skipped (tests that need the Northwind development corpus)
 0 failed
 ```
 
-The live database has been verified with:
+With that corpus present, all 235 tests run. The live database during
+development was verified with:
 
 ```text
 documents = 26
@@ -1052,6 +1070,11 @@ This provides visibility into both correctness and operational cost.
 ---
 
 # 🧑‍💻 Example Questions
+
+The Northwind examples below are from the development corpus. Against the
+sample documents included in this repository, try instead:
+*"How long are financial and billing records retained?"* (seven years, per the
+sample Data Retention Policy).
 
 ## Current requirement
 
@@ -1122,7 +1145,7 @@ I don't know based on the provided documents.
 ## 1. Clone the repository
 
 ```bash
-git clone git@github.com:San7122/Compliance-Copilot.git
+git clone https://github.com/San7122/Compliance-Copilot.git
 cd Compliance-Copilot
 ```
 
@@ -1134,7 +1157,10 @@ cd Compliance-Copilot
 cp .env.example .env
 ```
 
-Add the required API configuration to `.env`.
+Add your OpenAI API key to `.env` (`LLM_API_KEY` and `EMBEDDING_API_KEY` can
+be the same key). By default the stack ingests the fictional sample documents
+in `docs_sample_fabricated/`; set `DOCS_HOST_DIR` in `.env` to a folder of your
+own `.pdf`/`.md` policy documents to use a real corpus instead.
 
 Do **not** commit `.env`.
 
@@ -1211,21 +1237,26 @@ Use `.env.example` as the template.
 Typical configuration includes:
 
 ```text
+LLM_API_KEY
+LLM_PROVIDER
+LLM_MODEL
+
+EMBEDDING_API_KEY
+EMBEDDING_PROVIDER
+EMBEDDING_MODEL
+EMBEDDING_DIMENSIONS
+
+DOCS_HOST_DIR
+
 POSTGRES_USER
 POSTGRES_PASSWORD
 POSTGRES_DB
 POSTGRES_HOST_PORT
 
-EMBEDDING_API_KEY
-
-LLM_API_KEY
-
-EMBEDDING_MODEL
-EMBEDDING_DIMENSIONS
-
-TOP_K
 CANDIDATE_K
+TOP_K
 MIN_SIMILARITY
+CITATION_MIN_MATCH
 ```
 
 Secrets should remain in `.env`.
@@ -1306,10 +1337,11 @@ cd backend
 pytest tests -q
 ```
 
-Current verified baseline:
+Current verified baseline on a fresh clone (December 2026):
 
 ```text
-205 passed
+216 passed
+19 skipped (need the Northwind development corpus, not in this repo)
 0 failed
 ```
 
@@ -1364,7 +1396,7 @@ flowchart LR
 
     B[FastAPI Backend<br/>Port 8000]
 
-    C[(PostgreSQL + pgvector<br/>Port 5434)]
+    C[(PostgreSQL + pgvector<br/>Host port 5432 by default)]
 
     D[OpenAI API]
 
@@ -1707,7 +1739,7 @@ Current implementation status:
 | Cost logging | ✅ Implemented |
 | React UI | ✅ Implemented |
 | Docker Compose | ✅ Implemented |
-| Automated tests | ✅ 205 passing |
+| Automated tests | ✅ 216 passing, 19 corpus-dependent skipped (fresh clone) |
 | Real LLM smoke test | ✅ Verified |
 | Historical retrieval edge cases | ⚠️ Improvement needed |
 | Confidence calibration | 🔄 Future work |

@@ -1,5 +1,11 @@
 # Document pack for the build assignment
 
+> **Scope note:** this file describes the fictional 26-PDF "Northwind" exercise
+> corpus used during development. Those PDFs are **not included in this
+> repository**. The documents that ship with the repo are the five fictional
+> samples in `docs_sample_fabricated/`, which are the default corpus for a
+> fresh clone.
+
 This is the document set for the Compliance Copilot exercise. 26 PDFs, about 85 pages.
 
 ## What's in here

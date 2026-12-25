@@ -1,6 +1,8 @@
 # Current Status — Verified Baseline
 
-**As of 2026-08-13.** Every figure below was verified by running the system, not inferred
+**As of 2026-08-13, against the local Northwind development corpus (not included
+in this repository).** Test counts have since grown; see the README for the
+current fresh-clone baseline. Every figure below was verified by running the system, not inferred
 from the code. Where something is unverified or unstable, it is labelled as such.
 
 | | |

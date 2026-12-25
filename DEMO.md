@@ -1,5 +1,10 @@
 # Demo Runbook
 
+> **Scope note:** expected outputs below (26 documents, 983 chunks, Northwind
+> answers) are from the local development corpus, which is not included in
+> this repository. A fresh clone ingests the five fictional sample documents
+> instead, so counts and answers will differ.
+
 A safe, ordered sequence from a clean terminal. Every expected output below was observed
 on this machine except where explicitly marked **UNVERIFIED**.
 
