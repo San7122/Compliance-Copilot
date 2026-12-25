@@ -56,3 +56,37 @@ def test_empty_excerpt_is_not_grounded():
 
 def test_normalize_collapses_whitespace_and_case():
     assert normalize("  Seven   (7)\n YEARS ") == "seven (7) years"
+
+
+def test_wrong_number_is_rejected_at_the_default_threshold():
+    """Regression: this passed at 0.7 before the numeric guard existed.
+
+    The sentence is nearly identical to the source; only the figure changed.
+    A fuzzy ratio cannot tell that apart from honest drift, so numbers are
+    checked separately (see app/verification.py).
+    """
+    assert not excerpt_is_grounded(
+        "Financial and billing records are retained for three (3) months only.",
+        SOURCE,
+        0.7,
+    )
+    assert not excerpt_is_grounded(
+        "records are retained for ninety (90) years", SOURCE, 0.7
+    )
+
+
+def test_invented_tail_is_rejected_at_the_configured_threshold():
+    from app.config import settings
+
+    assert not excerpt_is_grounded(
+        "Financial and billing records are retained for seven (7) years "
+        "and then sold to third parties.",
+        SOURCE,
+        settings.citation_min_match,
+    )
+
+
+def test_too_short_excerpt_is_not_grounded():
+    """A single word appears in almost any chunk and supports no claim."""
+    assert not excerpt_is_grounded("seven", SOURCE, 0.7)
+    assert not excerpt_is_grounded("seven years", SOURCE, 0.7)

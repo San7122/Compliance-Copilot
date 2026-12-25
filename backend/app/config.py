@@ -70,7 +70,9 @@ class Settings(BaseSettings):
 
     # How closely a returned citation's excerpt must match the text the model was
     # actually given before we'll show it to the user. See app/verification.py.
-    citation_min_match: float = 0.7
+    # 0.85, not lower: at 0.7 a genuine quote with an invented tail ("...seven
+    # (7) years and then sold to third parties") still passed the fuzzy match.
+    citation_min_match: float = 0.85
 
     # Upper bound on `GET /history?limit=` so a single request can't ask for the
     # entire query log.
