@@ -229,3 +229,65 @@ The architecture is unchanged at larger corpus sizes; the parameters move:
 - **Parallel ingestion** per document — safe, since documents are independent and
   identity is content-hashed.
 - **Reranking** matters more as `candidate_k` grows; the signal set stays the same.
+
+---
+
+## 12. Database schema
+
+Three tables (`backend/app/init.sql` is authoritative):
+
+- **`documents`** — one row per ingested file: filename, title, document ID,
+  entity, version, status (`current` / `superseded`), status note, effective
+  date, document type and a content hash used for idempotent ingestion.
+- **`chunks`** — one row per clause/section: document reference, heading
+  path, clause, page, chunk index, content and the `vector(384)` embedding.
+  Citation metadata is copied from these rows, never from model output.
+- **`query_log`** — one row per query: question, answer, citations,
+  confidence, grounded status, refusal reason, retrieved chunk IDs, latency,
+  token counts and indicative cost. This is the audit trail behind
+  `GET /api/history`.
+
+There is deliberately no ANN index (ivfflat/HNSW) at the current corpus
+scale: exact search over a few hundred chunks is fast and cannot silently
+drop results the way an oversized ivfflat index did during development.
+Section 11 covers when that changes.
+
+## 13. Request lifecycle
+
+```text
+User question (+ optional entity)
+  → resolve entity scope (explicit scope wins over inference)
+  → detect intent (current vs historical)
+  → embed the question
+  → pgvector candidate retrieval (candidate_k = 20)
+  → applicability filtering (entity) and status filtering
+    (superseded excluded unless historical intent)
+  → explainable reranking → top_k = 5 evidence chunks
+  → structured generation (gpt-4o-mini), answerable flag required
+  → grounding verification, including citation-excerpt matching
+    with a numeric guard (numbers in a quote must exist in the chunk)
+  → citation mapping from database records
+  → answer with citations, or safe refusal with a reason
+  → query logged with latency, tokens and cost
+```
+
+Every stage is separately testable, and the response carries retrieval
+metadata (scope, intent, candidates considered, ranking) so an answer can be
+audited without reading server logs.
+
+## 14. Future directions
+
+Beyond the tracked GitHub issues (historical retrieval, evidence diversity,
+governing-document metadata, confidence calibration, hybrid retrieval):
+
+- **Retrieval/ranking:** query expansion, a learned reranker, better
+  authority modelling, diversity-aware evidence selection.
+- **Evaluation:** larger labelled sets, retrieval recall, precision@K, MRR,
+  citation- and grounding-accuracy tracking over time.
+- **Metadata:** richer applicability modelling and document taxonomy.
+- **Production hardening:** authentication, rate limiting, observability,
+  background ingestion jobs, document version management, audit dashboards.
+- **Frontend:** TypeScript for compile-time type checking (currently JSX).
+
+None of these should weaken the core guarantees: evidence before generation,
+citations from the database, and refusal over guessing.
