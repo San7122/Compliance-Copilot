@@ -29,7 +29,10 @@ services:
     ports:
       - "8000:8000"
     volumes:
-      - ./docs:/app/docs:ro
+      # Corpus ingested on startup. Defaults to the fictional sample documents
+      # in this repo so a fresh clone works; set DOCS_HOST_DIR in .env to your
+      # own folder of .pdf/.md policy documents for a real corpus.
+      - ${DOCS_HOST_DIR:-./docs_sample_fabricated}:/app/docs:ro
     depends_on:
       db:
         condition: service_healthy

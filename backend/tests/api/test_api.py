@@ -1,6 +1,6 @@
 """End-to-end tests of the HTTP contract, with retrieval and the LLM stubbed.
 
-The point isn't to test Claude or pgvector — it's to pin the API surface: that the
+The point isn't to test the LLM provider or pgvector — it's to pin the API surface: that the
 response shape is stable, that refusals carry a machine-readable reason, that citations
 are built from retrieved records rather than model output, that upstream failures map to
 meaningful status codes, and that a malformed model response is not written to the query
@@ -259,12 +259,12 @@ def test_retrieval_failure_returns_503(client, session, monkeypatch):
 
 
 def test_missing_api_key_surfaces_as_a_readable_500(client, session, monkeypatch):
-    stub(monkeypatch, llm_error=RuntimeError("ANTHROPIC_API_KEY is not set."))
+    stub(monkeypatch, llm_error=RuntimeError("No LLM API key is set. Set LLM_API_KEY (or OPENAI_API_KEY) in .env."))
 
     r = client.post("/api/query", json={"question": "anything"})
 
     assert r.status_code == 500
-    assert "ANTHROPIC_API_KEY" in r.json()["detail"]
+    assert "LLM_API_KEY" in r.json()["detail"]
 
 
 def test_rate_limit_maps_to_429(client, session, monkeypatch):

@@ -5,7 +5,6 @@ psycopg[binary]==3.2.3
 pgvector==0.3.4
 pydantic==2.9.2
 pydantic-settings==2.5.2
-anthropic==0.36.0
 openai==1.54.4
 # Pinned: openai 1.54.x passes `proxies=` to httpx.Client, which httpx 0.28 removed.
 # Unpinned, pip resolves httpx>=0.28 and every embedding call fails with
